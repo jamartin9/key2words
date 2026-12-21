@@ -1,33 +1,34 @@
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -525,6 +525,14 @@
+@@ -513,3 +513,11 @@
  version = "0.8"
  features = ["xxh3"]
  
-+[dependencies.chrono]
-+version = "0.4.10"
++[dependencies.jiff]
++version = "1.0.1"
 +features = [
 +    "std",
-+    "clock",
++    "js",
 +]
 +default-features = false
 +
- [dev-dependencies.criterion]
- version = "0.5"
- features = ["html_reports"]
+[dev-dependencies.quickcheck]
+version = "1"
+default-features = false
+
 --- a/src/fmt.rs
 +++ b/src/fmt.rs
-@@ -287,47 +287,11 @@
+@@ -284,48 +284,10 @@
+ /// If the given time cannot be represented, we return its debug formatting.
  pub(crate) fn time(t: &std::time::SystemTime) -> String {
-     // Actually use a chrono dependency for WASM since there's no strftime
-     // (except for WASI).
--    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))] {
-+
-         chrono::DateTime::<chrono::Utc>::from(t.clone())
-             .format("%Y-%m-%dT%H:%M:%SZ")
-             .to_string()
+     // Bare WASM has no libc strftime.
+-    #[cfg(all(target_family = "wasm", target_os = "unknown"))] {
+         match jiff::Timestamp::try_from(*t) {
+             Ok(timestamp) => format!("{timestamp:.0}"),
+             Err(_) => format!("{t:?}"),
+         }
 -    }
--    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] {
+-    #[cfg(not(all(target_family = "wasm", target_os = "unknown")))] {
 -        extern "C" {
 -            fn strftime(
 -                s: *mut libc::c_char,
@@ -48,7 +49,7 @@
 -        unsafe {
 -            let mut tm: libc::tm = std::mem::zeroed();
 -
--            #[cfg(unix)]
+-            #[cfg(not(windows))]
 -            libc::gmtime_r(&t, &mut tm);
 -            #[cfg(windows)]
 -            libc::gmtime_s(&mut tm, &t);
@@ -63,7 +64,6 @@
 -            .expect("strftime nul terminates string")
 -            .to_string_lossy().into()
 -    }
-+    
  }
  
  #[cfg(test)]

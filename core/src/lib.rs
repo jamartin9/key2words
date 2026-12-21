@@ -1,7 +1,7 @@
 use anyhow::{Result, anyhow};
 use bip39::{Language, Mnemonic};
 use ssh_key::private::{Ed25519Keypair, KeypairData};
-use ssh_key::{LineEnding, PrivateKey, rand_core::OsRng};
+use ssh_key::{LineEnding, PrivateKey, getrandom::SysRng};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use zeroize::Zeroizing;
 
@@ -184,7 +184,7 @@ impl Converter for KeyConverter {
                 Ok(KeyConverter {
                     ed_seed_secret: priv_key.to_bytes(),
                     lang,
-                    comment: ssh_comment,
+                    comment: ssh_comment.to_string(),
                     passphrase: enc_key,
                     creation_time: None,
                     duration: None,
@@ -297,10 +297,10 @@ impl Converter for KeyConverter {
     #[tracing::instrument(skip(self))]
     async fn to_ssh(&self) -> Result<(Zeroizing<String>, Zeroizing<String>)> {
         let ed_kp = Ed25519Keypair::from_seed(&self.ed_seed_secret);
-        let mut restored_ssh_key = PrivateKey::new(KeypairData::from(ed_kp), &self.comment)?;
+        let mut restored_ssh_key = PrivateKey::new(KeypairData::from(ed_kp), self.comment.as_str())?;
         let public_ssh_key = restored_ssh_key.public_key().to_openssh()?;
         if let Some(enc) = &self.passphrase {
-            restored_ssh_key = restored_ssh_key.encrypt(&mut OsRng, enc)?;
+            restored_ssh_key = restored_ssh_key.encrypt(&mut SysRng, enc)?;
         }
 
         #[cfg(target_os = "windows")]

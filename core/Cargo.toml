@@ -7,7 +7,7 @@ authors = ["Justin Martin"]
 
 [dev-dependencies]
 base64ct = { version = "1.8", features = ["alloc"]}
-tokio = { version = "1.52", features = ["rt", "macros"] }
+tokio = { version = "1.55", features = ["rt", "macros"] }
 
 [dependencies]
 anyhow = { workspace = true }
@@ -17,21 +17,21 @@ tracing = { workspace = true }
 sha3 = "0.12"
 sha2 = "0.11"
 zeroize = "1.9"
-ssh-key = { version = "0.6", features = ["alloc", "std", "ed25519", "encryption", "getrandom"] }
+ssh-key = { version = "0.7", features = ["alloc", "std", "ed25519", "encryption", "getrandom"] }
 base32ct = { version = "0.3", features = ["alloc"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "wasmbind", "clock"] }
-sequoia-openpgp = { default-features = false, features = ["crypto-rust",  "allow-experimental-crypto", "allow-variable-time-crypto"], version = "=2.4.1"} #, path = "./target/patch/sequoia-openpgp-1.17.0" }
+sequoia-openpgp = { default-features = false, features = ["crypto-rust",  "allow-experimental-crypto", "allow-variable-time-crypto"], version = "=2.6.0"} #, path = "./target/patch/sequoia-openpgp-1.17.0" }
 x25519-dalek = { version = "3", features = ["static_secrets"] }
 ed25519-dalek = "3"
 
 [package.metadata.patch.sequoia-openpgp]
-version = "2.4.1"
+version = "2.6.0"
 patches = [
     { path = "sequoia-time.patch", source = "GithubPrDiff" }
 ]
 
 [patch.crates-io]
-sequoia-openpgp = { path = "./target/patch/sequoia-openpgp-2.4.1" }
+sequoia-openpgp = { path = "./target/patch/sequoia-openpgp-2.6.0" }
 
 [build-dependencies]
 cargo-patch = { git = "https://github.com/jamartin9/cargo-patch.git", branch = "2024edition"}
